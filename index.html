@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SESATHA ENTERPRISES</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#e8ecf0;margin:0;padding-bottom:32px;color:#2c3e50}
+.topbar{background:#2c3e50;color:#fff;padding:16px 30px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.topbar img{width:65px;height:65px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid #fff}
+.topbar h1{margin:0;font-size:26px}
+.topbar p{margin:4px 0 0;font-size:13px;opacity:.85}
+.logo-btn{margin-left:auto;margin-top:0;background:#3498db;color:#fff;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700}
+.container{max-width:1280px;margin:0 auto;padding:20px}
+.report{background:#eafaf1;border:1px solid #27ae60;padding:15px 20px;border-radius:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;align-items:start}
+.card{background:#fff;padding:22px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+h2{font-size:17px;color:#2c3e50;border-bottom:2px solid #3498db;padding-bottom:8px;margin-top:0}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:#34495e}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;background:#f9f9f9;font-family:inherit}
+textarea{min-height:72px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#3498db;background:#fff}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+.btn{padding:12px 18px;border:none;border-radius:10px;color:#fff;font-weight:800;font-size:14px;margin-top:10px;cursor:pointer;transition:opacity .15s}
+.btn:hover{opacity:.92}
+.btn-purple{background:#8e44ad;width:100%}
+.btn-teal{background:#16a085;width:100%}
+.btn-slate{background:#34495e;width:100%}
+.btn-dark{background:#1f2937;width:100%}
+.btn-red{background:#e74c3c;width:100%}
+.btn-green{background:#27ae60}
+.btn-blue{background:#2980b9}
+.btn-orange{background:#FF6B00}
+.btn-whatsapp{background:#25D366}
+.item-box{background:#f8f9fa;border:1px solid #e5e7eb;padding:15px;border-radius:10px;margin-bottom:12px}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#dbeafe;color:#1d4ed8;margin-left:6px}
+.badge.other{background:#fef3c7;color:#92400e}
+.btn-remove{background:#e74c3c;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer}
+.history-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8f9fa;padding:10px 12px;border-radius:8px;margin-bottom:8px}
+.history-meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-actions{display:flex;gap:6px;flex-shrink:0}
+.history-item button{padding:6px 10px;border:none;border-radius:6px;font-weight:700;cursor:pointer}
+.btn-open{background:#fff;border:1px solid #ccc!important;color:#2c3e50}
+.btn-del{background:#ffdddd;color:#c0392b}
+#invoicePreview{background:#fff;padding:24px;border-radius:8px;border:1px solid #ddd}
+.inv-head{display:flex;justify-content:space-between;border-bottom:2px solid #2c3e50;padding-bottom:12px;gap:12px}
+.inv-head-left{display:flex;gap:12px;align-items:center}
+.inv-head-left img{width:70px;height:70px;border-radius:50%;object-fit:cover;background:#fff}
+.inv-head h1{margin:0;font-size:21px}
+.inv-head p{margin:3px 0;font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+th{background:#2c3e50;color:#fff;padding:8px;text-align:left}
+td{padding:8px;border:1px solid #ccc;vertical-align:top}
+.num{text-align:right;white-space:nowrap}
+.totals{width:62%;margin-left:auto;margin-top:12px}
+.totals td{font-weight:bold}
+.terms{font-size:11px;margin-top:16px;line-height:1.5}
+.footer{text-align:center;background:#ecf0f1;padding:10px;font-weight:bold;font-size:13px;margin-top:12px;border-radius:6px}
+.bottom-bar{max-width:1280px;margin:16px auto 0;padding:0 20px;display:flex;gap:12px;flex-wrap:wrap}
+.bottom-bar button{flex:1;min-width:180px;margin-top:0}
+.status-msg{font-size:13px;color:#1e8449;font-weight:700}
+
+@media (max-width:960px){
+  .main-grid{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .topbar,.report,.main-grid>div:first-child,.bottom-bar,.card>h2{display:none!important}
+  .container{max-width:100%;padding:0}
+  .main-grid{display:block;margin:0}
+  .card{box-shadow:none;padding:0;margin:0}
+  #invoicePreview{border:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <img id="topbarLogo" src="logo.png" alt="Sesatha Enterprises Logo">
+  <div>
+    <h1>SESATHA ENTERPRISES</h1>
+    <p>C,70/2, Budugelanda, Ussapitiya | 0764478555 / 0704478555</p>
+  </div>
+  <label class="logo-btn">
+    🖼️ Logo
+    <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="handleLogoUpload(this)">
+  </label>
+</div>
+
+<div class="container">
+  <div class="report">
+    <div id="reportBox">Loading...</div>
+    <span class="status-msg" id="statusMsg"></span>
+  </div>
+
+  <div class="main-grid">
+    <div>
+      <div class="card">
+        <h2>🧾 Invoice විස්තර</h2>
+        <div class="row">
+          <div><label for="invNo">Invoice #</label><input id="invNo" value="7" oninput="updateInvoice()"></div>
+          <div><label for="invDate">Date</label><input type="date" id="invDate" oninput="updateInvoice()"></div>
+        </div>
+        <label for="custName">Customer Name</label>
+        <input id="custName" placeholder="ENARA CHANDIMAL" oninput="updateInvoice()">
+        <div class="row">
+          <div><label for="custAddr">Address</label><input id="custAddr" placeholder="DIPPITIYA" oninput="updateInvoice()"></div>
+          <div><label for="custPhone">Phone</label><input id="custPhone" placeholder="0718988084" type="tel" oninput="updateInvoice()"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💻 Items විස්තර (Laptop &amp; Other Items)</h2>
+        <div id="itemsContainer"></div>
+        <div class="row">
+          <div><button type="button" class="btn btn-purple" onclick="addItem('laptop')">+ Laptop එකතු කරන්න</button></div>
+          <div><button type="button" class="btn btn-teal" onclick="addItem('other')">+ වෙනත් Item එකක්</button></div>
+        </div>
+        <label for="paid">Paid Amount (Rs.)</label>
+        <input type="number" id="paid" value="0" min="0" step="0.01" oninput="updateInvoice()">
+      </div>
+
+      <div class="card">
+        <h2>📁 History &amp; Backup</h2>
+        <div id="historyList"></div>
+        <div class="row">
+          <div><button type="button" class="btn btn-slate" onclick="exportJSON()">⬇️ Export JSON</button></div>
+          <div>
+            <button type="button" class="btn btn-dark" onclick="document.getElementById('importJsonInput').click()">⬆️ Import JSON</button>
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
+          </div>
+        </div>
+        <button type="button" class="btn btn-red" onclick="clearHistory()">🗑️ Clear All History</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>👀 Preview</h2>
+        <div id="invoicePreview">
+          <div class="inv-head">
+            <div class="inv-head-left">
+              <img id="previewLogo" src="logo.png" alt="Logo">
+              <div>
+                <h1>SESATHA ENTERPRISES</h1>
+                <p>C,70/2, Budugelanda, Ussapitiya<br>0764478555 / 0704478555</p>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <h2 style="border:none;font-size:24px;color:#777;margin:0">INVOICE</h2>
+              <p><b>Date:</b> <span id="pDate"></span><br><b>No:</b> <span id="pInvNo"></span></p>
+            </div>
+          </div>
+
+          <p>
+            <b>Bill To:</b><br>
+            <span id="pCustName">-</span><br>
+            <span id="pCustAddr"></span><br>
+            <span id="pCustPhone"></span>
+          </p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Description</th>
+                <th class="num">Qty</th>
+                <th class="num">Price</th>
+                <th class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody id="pItemsBody"></tbody>
+          </table>
+
+          <table class="totals">
+            <tr><td>TOTAL</td><td class="num" id="pTotal">0.00</td></tr>
+            <tr><td>PAID</td><td class="num" id="pPaid">0.00</td></tr>
+          </table>
+
+          <div class="terms">
+            *Goods once sold are not refundable.<br>
+            *No Warranty for keyboard, Mouse, Speakers, Power adaptor.<br>
+            <b>**PLEASE SUBMIT INVOICE FOR WARRANTY CLAIMS.</b>
+          </div>
+          <div class="footer">THANK YOU FOR YOUR BUSINESS!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <button type="button" class="btn btn-whatsapp" onclick="sendWhatsApp()">💬 WhatsApp</button>
+  <button type="button" class="btn btn-orange" onclick="sharePDF()">📄 PDF Download</button>
+  <button type="button" class="btn btn-blue" onclick="window.print()">🖨️ Print</button>
+  <button type="button" class="btn btn-green" onclick="saveRecord()">💾 Save &amp; PDF</button>
+</div>
+
+<script>
+const STORAGE_KEY = 'sesatha_invoices_v2';
+const LOGO_KEY = 'sesatha_logo_data_url';
+let items = [];
+
+document.getElementById('invDate').valueAsDate = new Date();
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function normalizeOs(os) {
+  const v = String(os ?? '').trim().toUpperCase();
+  if (v === 'DOS') return 'DOS';
+  if (v === 'NONE' || v === '-') return 'NONE';
+  return 'Windows';
+}
+
+function normalizeType(item) {
+  if (item && (item.type === 'other' || item.type === 'laptop')) return item.type;
+  return 'laptop';
+}
+
+function setStatus(msg) {
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg;
+  clearTimeout(setStatus._t);
+  setStatus._t = setTimeout(() => { el.textContent = ''; }, 4000);
+}
+
+function formatMoney(n) {
+  return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function applyLogo(dataUrl) {
+  const src = dataUrl || 'logo.png';
+  const topImg = document.getElementById('topbarLogo');
+  const prevImg = document.getElementById('previewLogo');
+  if (topImg) topImg.src = src;
+  if (prevImg) prevImg.src = src;
+}
+
+function handleLogoUpload(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { localStorage.setItem(LOGO_KEY, reader.result); } catch {}
+    applyLogo(reader.result);
+    setStatus('Logo updated!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function loadSavedLogo() {
+  try {
+    const saved = localStorage.getItem(LOGO_KEY);
+    if (saved) { applyLogo(saved); return; }
+  } catch {}
+  applyLogo(null);
+}
+
+function addItem(typeOrData = 'laptop') {
+  if (typeOrData && typeof typeOrData === 'object') {
+    const type = normalizeType(typeOrData);
+    items.push({
+      type,
+      prodId: type === 'other' ? (typeOrData.prodId || 'ITEM') : (typeOrData.prodId || 'ASUS'),
+      desc: typeOrData.desc || '',
+      cpu: typeOrData.cpu || '',
+      ram: typeOrData.ram || '',
+      ssd: typeOrData.ssd || '',
+      screen: typeOrData.screen || '',
+      vga: typeOrData.vga || '',
+      os: normalizeOs(typeOrData.os),
+      sn: typeOrData.sn || '',
+      warranty: typeOrData.warranty ?? (type === 'other' ? 'NO WARRANTY' : '1 YEAR WARRANTY'),
+      qty: typeOrData.qty ?? 1,
+      price: typeOrData.price ?? 0
+    });
+  } else {
+    const type = typeOrData === 'other' ? 'other' : 'laptop';
+    items.push(type === 'other'
+      ? {
+          type: 'other', prodId: 'MOUSE / CHARGER', desc: '',
+          cpu: '', ram: '', ssd: '', screen: '', vga: '',
+          os: 'NONE', sn: '', warranty: 'NO WARRANTY', qty: 1, price: 0
+        }
+      : {
+          type: 'laptop', prodId: 'ASUS', desc: '',
+          cpu: '', ram: '', ssd: '', screen: '', vga: '',
+          os: 'Windows', sn: '', warranty: '1 YEAR WARRANTY', qty: 1, price: 0
+        });
+  }
+  renderItems();
+  updateInvoice();
+}
+
+function removeItem(i) {
+  if (items.length > 1) {
+    items.splice(i, 1);
+    renderItems();
+    updateInvoice();
+  }
+}
+
+function upd(i, f, v) {
+  if (f === 'type') {
+    items[i].type = v === 'other' ? 'other' : 'laptop';
+    if (items[i].type === 'other' && items[i].warranty === '1 YEAR WARRANTY') {
+      items[i].warranty = 'NO WARRANTY';
+    } else if (items[i].type === 'laptop' && items[i].warranty === 'NO WARRANTY') {
+      items[i].warranty = '1 YEAR WARRANTY';
+    }
+    renderItems();
+  } else if (f === 'os') {
+    items[i].os = normalizeOs(v);
+  } else {
+    items[i][f] = v;
+  }
+  updateInvoice();
+}
+
+function renderItems() {
+  const c = document.getElementById('itemsContainer');
+  c.innerHTML = '';
+  items.forEach((it, i) => {
+    const type = normalizeType(it);
+    const osVal = normalizeOs(it.os);
+    const d = document.createElement('div');
+    d.className = 'item-box';
+    const removeBtn = items.length > 1
+      ? `<button type="button" class="btn-remove" onclick="removeItem(${i})">X</button>`
+      : '';
+
+    const laptopFields = `
+      <div class="row">
+        <div><label>Processor</label><input placeholder="Core i5" value="${esc(it.cpu)}" oninput="upd(${i},'cpu',this.value)"></div>
+        <div><label>RAM</label><input placeholder="8GB" value="${esc(it.ram)}" oninput="upd(${i},'ram',this.value)"></div>
+      </div>
+      <div class="row">
+        <div><label>SSD</label><input placeholder="512GB SSD" value="${esc(it.ssd)}" oninput="upd(${i},'ssd',this.value)"></div>
+        <div><label>Screen</label><input placeholder="15.6 FHD" value="${esc(it.screen)}" oninput="upd(${i},'screen',this.value)"></div>
+      </div>
+      <label>VGA</label><input placeholder="Intel UHD" value="${esc(it.vga)}" oninput="upd(${i},'vga',this.value)">
+      <label>OS (Windows / DOS)</label>
+      <select onchange="upd(${i},'os',this.value)">
+        <option value="Windows" ${osVal === 'Windows' ? 'selected' : ''}>Windows</option>
+        <option value="DOS" ${osVal === 'DOS' ? 'selected' : ''}>DOS</option>
+        <option value="NONE" ${osVal === 'NONE' ? 'selected' : ''}>None</option>
+      </select>
+    `;
+
+    const otherFields = `
+      <label>Description / Specification</label>
+      <textarea placeholder="Ex: Wireless Mouse, 65W Type-C Adapter, Laptop Bag..." oninput="upd(${i},'desc',this.value)">${esc(it.desc)}</textarea>
+    `;
+
+    d.innerHTML = `
+      <div class="item-head">
+        <div>
+          <b>Item #${i + 1}</b>
+          <span class="badge ${type === 'other' ? 'other' : ''}">${type === 'other' ? 'OTHER ITEM' : 'LAPTOP'}</span>
+        </div>
+        ${removeBtn}
+      </div>
+      <div class="row">
+        <div>
+          <label>Item Type</label>
+          <select onchange="upd(${i},'type',this.value)">
+            <option value="laptop" ${type === 'laptop' ? 'selected' : ''}>Laptop</option>
+            <option value="other" ${type === 'other' ? 'selected' : ''}>Other Item (Accessories / Parts)</option>
+          </select>
+        </div>
+        <div>
+          <label>${type === 'laptop' ? 'Brand / Product ID' : 'Item Name / Product ID'}</label>
+          <input value="${esc(it.prodId)}" oninput="upd(${i},'prodId',this.value)">
+        </div>
+      </div>
+      ${type === 'laptop' ? laptopFields : otherFields}
+      <div class="row">
+        <div><label>Serial No (Optional)</label><input placeholder="S/N" value="${esc(it.sn)}" oninput="upd(${i},'sn',this.value)"></div>
+        <div><label>Warranty Period</label><input placeholder="Ex: 1 YEAR / NO WARRANTY" value="${esc(it.warranty)}" oninput="upd(${i},'warranty',this.value)"></div>
+      </div>
+      <div class="row">
+        <div><label>Qty</label><input type="number" min="1" value="${esc(it.qty)}" oninput="upd(${i},'qty',this.value)"></div>
+        <div><label>Price Rs.</label><input type="number" min="0" step="0.01" value="${esc(it.price)}" oninput="upd(${i},'price',this.value)"></div>
+      </div>
+    `;
+    c.appendChild(d);
+  });
+}
+
+function getTotal() {
+  return items.reduce((sum, it) => sum + (parseFloat(it.qty) || 0) * (parseFloat(it.price) || 0), 0);
+}
+
+function buildDescriptionLines(it) {
+  const type = normalizeType(it);
+  const lines = [];
+  if (type === 'laptop') {
+    const specs = [it.cpu, it.ram, it.ssd, it.screen, it.vga].filter(Boolean).join(' / ');
+    if (specs) lines.push(specs);
+    const osVal = normalizeOs(it.os);
+    if (osVal !== 'NONE') lines.push(osVal);
+    if (it.desc && it.desc.trim()) lines.push(it.desc.trim());
+  } else {
+    if (it.desc && it.desc.trim()) lines.push(it.desc.trim());
+  }
+  if (it.sn && it.sn.trim()) lines.push('S/N: ' + it.sn.trim());
+  if (it.warranty && it.warranty.trim()) lines.push(it.warranty.trim());
+  return lines;
+}
+
+function updateInvoice() {
+  document.getElementById('pInvNo').textContent = document.getElementById('invNo').value;
+  document.getElementById('pDate').textContent = document.getElementById('invDate').value;
+  document.getElementById('pCustName').textContent = document.getElementById('custName').value || '-';
+  document.getElementById('pCustAddr').textContent = document.getElementById('custAddr').value || '';
+  document.getElementById('pCustPhone').textContent = document.getElementById('custPhone').value || '';
+
+  const tb = document.getElementById('pItemsBody');
+  tb.innerHTML = '';
+  let tot = 0;
+
+  items.forEach(it => {
+    const q = parseFloat(it.qty) || 0;
+    const p = parseFloat(it.price) || 0;
+    const lineTot = q * p;
+    tot += lineTot;
+    const lines = buildDescriptionLines(it);
+    const descHtml = lines.map((line, idx) => {
+      const isLastWarranty = it.warranty && idx === lines.length - 1 && line === it.warranty.trim();
+      return isLastWarranty ? `<b>${esc(line)}</b>` : esc(line);
+    }).join('<br>');
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${esc(it.prodId)}</td>
+      <td>${descHtml}</td>
+      <td class="num">${q}</td>
+      <td class="num">${formatMoney(p)}</td>
+      <td class="num">${formatMoney(lineTot)}</td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  const paid = parseFloat(document.getElementById('paid').value) || 0;
+  document.getElementById('pTotal').textContent = formatMoney(tot);
+  document.getElementById('pPaid').textContent = formatMoney(paid);
+}
+
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function saveToHistory() {
+  const recs = getRecords();
+  const nr = {
+    invNo: document.getElementById('invNo').value,
+    date: document.getElementById('invDate').value,
+    custName: document.getElementById('custName').value,
+    custAddr: document.getElementById('custAddr').value,
+    custPhone: document.getElementById('custPhone').value,
+    paid: document.getElementById('paid').value,
+    total: getTotal(),
+    items: items.map(it => ({ ...it, type: normalizeType(it), os: normalizeOs(it.os) }))
+  };
+  recs.unshift(nr);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(recs));
+  loadHistory();
+  updateReport();
+}
+
+async function saveBlobWithPicker(blob, filename, mimeType = 'application/pdf', ext = '.pdf') {
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{ description: 'File', accept: { [mimeType]: [ext] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+async function exportJSON() {
+  const recs = getRecords();
+  let logo = null;
+  try { logo = localStorage.getItem(LOGO_KEY); } catch {}
+  const payload = {
+    app: 'SESATHA ENTERPRISES',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    records: recs,
+    logo
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const dateStr = new Date().toISOString().slice(0, 10);
+  await saveBlobWithPicker(blob, `sesatha-backup-${dateStr}.json`, 'application/json', '.json');
+  setStatus(`Exported ${recs.length} invoices!`);
+}
+
+function importJSON(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const incoming = Array.isArray(parsed)
+        ? parsed
+        : (Array.isArray(parsed?.records) ? parsed.records : null);
+      if (!incoming) {
+        alert('Invalid backup JSON file!');
+        return;
+      }
+      const existing = getRecords();
+      const replaceMode = existing.length > 0 && confirm(
+        'OK = Replace current history (පරණ history මකලා අලුත් backup එක දාන්න)\nCancel = Merge (දැනට තියෙන history එකට එකතු කරන්න)'
+      );
+      const merged = replaceMode ? incoming : [...incoming, ...existing];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+
+      if (parsed && typeof parsed === 'object' && parsed.logo && typeof parsed.logo === 'string') {
+        try { localStorage.setItem(LOGO_KEY, parsed.logo); } catch {}
+        applyLogo(parsed.logo);
+      }
+
+      loadHistory();
+      updateReport();
+      setStatus(`Imported ${incoming.length} invoices!`);
+    } catch (e) {
+      alert('JSON import error: ' + e.message);
+    } finally {
+      input.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
+async function saveRecord() {
+  saveToHistory();
+  try {
+    const r = await makePDF();
+    await saveBlobWithPicker(r.blob, r.filename, 'application/pdf', '.pdf');
+    setStatus('Saved & PDF ready!');
+  } catch (e) {
+    alert('Save wuna, PDF error: ' + e.message);
+  }
+}
+
+function loadHistory() {
+  const recs = getRecords();
+  const l = document.getElementById('historyList');
+  l.innerHTML = '';
+  if (!recs.length) {
+    l.innerHTML = '<p style="color:#888">History eka his wela!</p>';
+    return;
+  }
+  recs.forEach((r, i) => {
+    const d = document.createElement('div');
+    d.className = 'history-item';
+    d.innerHTML = `
+      <span class="history-meta"><b>#${esc(r.invNo)}</b> ${esc(r.custName)} - Rs.${formatMoney(r.total || 0)}</span>
+      <div class="history-actions">
+        <button type="button" class="btn-open" onclick="loadRecord(${i})">Open</button>
+        <button type="button" class="btn-del" onclick="deleteRecord(${i})">X</button>
+      </div>
+    `;
+    l.appendChild(d);
+  });
+}
+
+function deleteRecord(i) {
+  const recs = getRecords();
+  if (!confirm('Meka ain karanna da?')) return;
+  recs.splice(i, 1);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(recs));
+  loadHistory();
+  updateReport();
+}
+
+function clearHistory() {
+  if (!confirm('History eka okkoma ain karanna da?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  loadHistory();
+  updateReport();
+}
+
+function loadRecord(i) {
+  const recs = getRecords();
+  const r = recs[i];
+  if (!r) return;
+  document.getElementById('invNo').value = r.invNo || '';
+  document.getElementById('invDate').value = r.date || '';
+  document.getElementById('custName').value = r.custName || '';
+  document.getElementById('custAddr').value = r.custAddr || '';
+  document.getElementById('custPhone').value = r.custPhone || '';
+  document.getElementById('paid').value = r.paid ?? 0;
+  items = Array.isArray(r.items) && r.items.length
+    ? r.items.map(it => ({ ...it, type: normalizeType(it), os: normalizeOs(it.os) }))
+    : [];
+  if (!items.length) addItem('laptop');
+  else { renderItems(); updateInvoice(); }
+}
+
+function updateReport() {
+  const recs = getRecords();
+  let ts = 0, tp = 0;
+  recs.forEach(r => {
+    ts += Number(r.total) || 0;
+    tp += parseFloat(r.paid) || 0;
+  });
+  document.getElementById('reportBox').innerHTML =
+    `📊 <b>REPORT</b> | Invoices: <b>${recs.length}</b> | විකුණුම්: <b>Rs. ${formatMoney(ts)}</b> | Paid: <b>Rs. ${formatMoney(tp)}</b>`;
+}
+
+function sendWhatsApp() {
+  let phone = document.getElementById('custPhone').value.trim();
+  if (!phone) { alert('Phone Number eka danna!'); return; }
+  phone = phone.replace(/[^0-9]/g, '');
+  if (phone.startsWith('0')) phone = '94' + phone.substring(1);
+
+  const invNo = document.getElementById('invNo').value;
+  const cust = document.getElementById('custName').value || 'Customer';
+  const total = document.getElementById('pTotal').textContent;
+  const paid = document.getElementById('pPaid').textContent;
+
+  const itxt = items.map((it, i) => {
+    const info = buildDescriptionLines(it).join(' | ');
+    return `\n${i + 1}. ${it.prodId}${info ? ' - ' + info : ''} (Qty: ${it.qty || 1}, Rs. ${formatMoney(it.price)})`;
+  }).join('');
+
+  const msg = `*SESATHA ENTERPRISES - INVOICE #${invNo}*\nCustomer: ${cust}\nItems:${itxt}\n*TOTAL: Rs. ${total}* | PAID: Rs. ${paid}`;
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+}
+
+function clean(s) {
+  return String(s ?? '').replace(/[^\x00-\x7F]/g, '').trim();
+}
+
+async function tryLoadLogoDataUrl() {
+  const img = document.getElementById('topbarLogo');
+  if (!img || !img.complete || !img.naturalWidth) return null;
+  try {
+    const canvas = document.createElement('canvas');
+    const size = 256;
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+
+    const scale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+    ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+    ctx.restore();
+    return canvas.toDataURL('image/png');
+  } catch {
+    return null;
+  }
+}
+
+async function makePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const pageH = doc.internal.pageSize.getHeight();
+
+  const invNo = clean(document.getElementById('invNo').value) || '1';
+  const date = clean(document.getElementById('invDate').value) || '';
+  const cust = clean(document.getElementById('custName').value) || '-';
+  const addr = clean(document.getElementById('custAddr').value);
+  const phone = clean(document.getElementById('custPhone').value);
+  const paid = parseFloat(document.getElementById('paid').value) || 0;
+
+  let y = 16;
+  const logoData = await tryLoadLogoDataUrl();
+  if (logoData) {
+    try { doc.addImage(logoData, 'PNG', 14, y - 4, 16, 16); } catch {}
+  }
+  const textX = logoData ? 34 : 14;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.text('SESATHA ENTERPRISES', textX, y + 2);
+  doc.setFontSize(9.5);
+  doc.setFont('helvetica', 'normal');
+  doc.text('C,70/2, Budugelanda, Ussapitiya', textX, y + 8);
+  doc.text('0764478555 / 0704478555', textX, y + 13);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.text('INVOICE', 196, y + 2, { align: 'right' });
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Date: ' + date, 196, y + 9, { align: 'right' });
+  doc.text('No: ' + invNo, 196, y + 15, { align: 'right' });
+
+  y += 24;
+  doc.line(14, y, 196, y);
+  y += 7;
+
+  doc.setFont('helvetica', 'bold');
+  doc.text('Bill To:', 14, y);
+  y += 5;
+  doc.setFont('helvetica', 'normal');
+  doc.text(cust, 14, y); y += 5;
+  if (addr) { doc.text(addr, 14, y); y += 5; }
+  if (phone) { doc.text(phone, 14, y); y += 5; }
+  y += 3;
+
+  function drawHeader() {
+    doc.setFillColor(44, 62, 80);
+    doc.rect(14, y, 182, 8, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text('Product', 16, y + 5.5);
+    doc.text('Description', 48, y + 5.5);
+    doc.text('Qty', 132, y + 5.5, { align: 'right' });
+    doc.text('Price', 162, y + 5.5, { align: 'right' });
+    doc.text('Total', 194, y + 5.5, { align: 'right' });
+    doc.setTextColor(0, 0, 0);
+    y += 13;
+  }
+
+  drawHeader();
+
+  let tot = 0;
+  items.forEach(it => {
+    const q = parseFloat(it.qty) || 0;
+    const p = parseFloat(it.price) || 0;
+    const lineTot = q * p;
+    tot += lineTot;
+
+    const descLines = buildDescriptionLines(it)
+      .flatMap(line => doc.splitTextToSize(clean(line), 76))
+      .filter(Boolean);
+
+    const rowH = Math.max(10, descLines.length * 4.5 + 4);
+    if (y + rowH > pageH - 45) {
+      doc.addPage();
+      y = 18;
+      drawHeader();
+    }
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.text(doc.splitTextToSize(clean(it.prodId) || '-', 30), 16, y);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text(descLines, 48, y);
+    doc.text(String(q), 132, y, { align: 'right' });
+    doc.text(formatMoney(p), 162, y, { align: 'right' });
+    doc.text(formatMoney(lineTot), 194, y, { align: 'right' });
+
+    y += rowH;
+    doc.setDrawColor(210);
+    doc.line(14, y - 2, 196, y - 2);
+    doc.setDrawColor(0);
+    y += 3;
+  });
+
+  if (y + 38 > pageH - 15) {
+    doc.addPage();
+    y = 20;
+  }
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10.5);
+  doc.text('TOTAL: Rs. ' + formatMoney(tot), 196, y, { align: 'right' }); y += 6;
+  doc.text('PAID:  Rs. ' + formatMoney(paid), 196, y, { align: 'right' }); y += 12;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.text('* Goods once sold are not refundable.', 14, y); y += 4.5;
+  doc.text('* No Warranty for keyboard, Mouse, Speakers, Power adaptor.', 14, y); y += 4.5;
+  doc.setFont('helvetica', 'bold');
+  doc.text('** PLEASE SUBMIT INVOICE FOR WARRANTY CLAIMS.', 14, y); y += 10;
+
+  doc.setFontSize(11);
+  doc.text('THANK YOU FOR YOUR BUSINESS!', 105, y, { align: 'center' });
+
+  const blob = doc.output('blob');
+  return { blob, filename: `SESATHA-Invoice-${invNo}.pdf`, invNo };
+}
+
+async function sharePDF() {
+  try {
+    const r = await makePDF();
+    await saveBlobWithPicker(r.blob, r.filename, 'application/pdf', '.pdf');
+    saveToHistory();
+    setStatus('PDF downloaded & saved to history!');
+  } catch (e) {
+    alert('PDF hadanna beri wuna: ' + e.message);
+  }
+}
+
+loadSavedLogo();
+addItem('laptop');
+loadHistory();
+updateReport();
+</script>
+</body>
+</html>
